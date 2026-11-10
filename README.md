@@ -1,3 +1,44 @@
+# Sistema de Gestão de Assinaturas
+
+Aplicação web em Django para gerenciar assinaturas recorrentes: clientes, planos, pagamentos e envio automático de mensagens no WhatsApp.
+
+Projeto acadêmico desenvolvido em equipe por 6 programadores.
+
+## Stack
+
+- Python e Django
+- PyWhatKit para automação de mensagens no WhatsApp
+- HTML, CSS e JavaScript nas telas
+- Deploy em Azure App Service via GitHub Actions
+
+## Funcionalidades
+
+- Cadastro de clientes com filtro por status
+- Planos por nível — bronze, gold e black — com mensalidade por cliente
+- Indicador de capacidade usada do plano
+- Pagamento integrado com autenticação e confirmação automática
+- Envio automático de mensagens por data e horário, com modo automático que liga e desliga
+- Tema claro e escuro
+
+## Estrutura do backend
+
+- clients — cadastro e gestão de clientes
+- plans — planos e mensalidades
+- subscriptions — assinaturas
+- payments — pagamentos
+- whatsapp — automação de mensagens
+- config — configuração do projeto Django
+- templates — telas
+
+## Como rodar
+
+1. cd backend
+2. pip install -r requirements.txt
+3. python manage.py migrate
+4. python manage.py runserver
+
+---
+
 # 📋 Backlog — Parte 2
 
 > Projeto em grupo · 6 programadores
