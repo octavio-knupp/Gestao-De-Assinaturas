@@ -1,5 +1,16 @@
-<h1>Pagamento cancelado</h1>
-
-<p>Você cancelou o pagamento.</p>
-
-<a href="{% url 'pagamentos' %}">Tentar novamente</a>
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout cancelado | Gestão de Assinaturas</title>
+</head>
+<body>
+  <main>
+    <h1>Checkout cancelado</h1>
+    <a href="{% url 'pagamentos' %}">Voltar aos planos</a>
+  </main>
+</body>
+</html>

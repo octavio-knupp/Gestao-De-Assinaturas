@@ -1,137 +1,45 @@
-console.log("JS WHATSAPP CARREGADO");
-
 document.addEventListener("DOMContentLoaded", async () => {
-
     const toggle = document.getElementById("toggleWhats");
-
-    const btnsWhatsapp = document.querySelectorAll(
-        ".btn-whatsapp"
-    );
-
     if (!toggle) return;
 
-    let ativo = false;
+    const feedback = document.getElementById("whatsapp-feedback");
+    const token = document.querySelector("#whatsapp-csrf input").value;
+    const manualButtons = document.querySelectorAll(".btn-whatsapp");
+    let active = false;
 
-    // =========================
-    // CARREGAR ESTADO DO DJANGO
-    // =========================
+    function applyState(value) {
+        active = value;
+        toggle.classList.toggle("active", active);
+        toggle.setAttribute("aria-pressed", String(active));
+        manualButtons.forEach(button => { button.hidden = active; });
+    }
 
     try {
-
-        const response = await fetch(
-            "/whatsapp/get-whatsapp-automation-status/"
-        );
-
-        const data = await response.json();
-
-        ativo = data.active;
-
-        aplicarEstado();
-
-    } catch (error) {
-
-        console.error(
-            "Erro ao carregar status:",
-            error
-        );
+        const response = await fetch(toggle.dataset.statusUrl);
+        if (!response.ok) throw new Error();
+        applyState((await response.json()).active);
+    } catch {
+        feedback.textContent = "Não foi possível consultar a automação. Recarregue a página.";
+        return;
     }
 
-    // =========================
-    // CLICK TOGGLE
-    // =========================
-
+    toggle.disabled = false;
     toggle.addEventListener("click", async () => {
-
-        ativo = !ativo;
-
-        aplicarEstado();
-
+        toggle.disabled = true;
+        feedback.textContent = "Salvando…";
         try {
-
-            const response = await fetch(
-                "/whatsapp/toggle-whatsapp-automation/",
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": getCookie(
-                            "csrftoken"
-                        ),
-                    },
-
-                    body: JSON.stringify({
-                        active: ativo
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            console.log(data);
-
-        } catch (error) {
-
-            console.error(
-                "Erro toggle WhatsApp:",
-                error
-            );
+            const response = await fetch(toggle.dataset.toggleUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json", "X-CSRFToken": token},
+                body: JSON.stringify({active: !active}),
+            });
+            if (!response.ok) throw new Error();
+            applyState((await response.json()).active);
+            feedback.textContent = active ? "Automação ativada." : "Automação desativada.";
+        } catch {
+            feedback.textContent = "Não foi possível salvar a configuração.";
+        } finally {
+            toggle.disabled = false;
         }
     });
-
-    // =========================
-    // UI
-    // =========================
-
-    function aplicarEstado() {
-
-        if (ativo) {
-
-            toggle.classList.add("active");
-
-        } else {
-
-            toggle.classList.remove("active");
-        }
-
-        btnsWhatsapp.forEach(btn => {
-
-            btn.style.display = ativo
-                ? "none"
-                : "inline-block";
-        });
-    }
-
-    // =========================
-    // CSRF
-    // =========================
-
-    function getCookie(name) {
-
-        let cookieValue = null;
-
-        if (document.cookie && document.cookie !== "") {
-
-            const cookies = document.cookie.split(";");
-
-            for (let i = 0; i < cookies.length; i++) {
-
-                const cookie = cookies[i].trim();
-
-                if (
-                    cookie.substring(0, name.length + 1)
-                    === (name + "=")
-                ) {
-
-                    cookieValue = decodeURIComponent(
-                        cookie.substring(name.length + 1)
-                    );
-
-                    break;
-                }
-            }
-        }
-
-        return cookieValue;
-    }
 });

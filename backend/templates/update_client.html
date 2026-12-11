@@ -3,6 +3,7 @@
 <html lang="pt-br">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="UTF-8">
 
     <title>Alterar Cliente</title>
@@ -12,7 +13,7 @@
 
     <link rel="icon"
           href="{% static 'img/favicon.ico' %}"
-          type="image/png">
+          type="image/x-icon">
 
     <!-- Ícones -->
     <link rel="stylesheet"
@@ -47,82 +48,11 @@
             <h2>Alterar Cliente</h2>
 
             <form method="POST">
-
                 {% csrf_token %}
-
-                <div class="campo">
-                    <input type="text"
-                           name="first_name"
-                           placeholder="Nome"
-                           value="{{ client.first_name }}"
-                           required>
-                </div>
-
-                <div class="campo">
-                    <input type="text"
-                           name="last_name"
-                           placeholder="Sobrenome"
-                           value="{{ client.last_name }}"
-                           required>
-                </div>
-
-                <div class="campo">
-                    <input type="tel"
-                           name="phone"
-                           placeholder="Telefone"
-                           value="{{ client.phone }}"
-                           required>
-                </div>
-
-                <div class="campo">
-                    <input type="number"
-                           name="monthly_fee"
-                           placeholder="Mensalidade"
-                           step="0.01"
-                           value="{{ client.monthly_fee }}"
-                           required>
-                </div>
-
-                <div class="campo">
-                    <input type="date"
-                           name="due_date"
-                           value="{{ client.due_date|date:'Y-m-d' }}"
-                           required>
-                </div>
-
-                <div class="campo">
-
-                    <select name="gender">
-
-                        <option value="M"
-                            {% if client.gender == 'M' %}
-                                selected
-                            {% endif %}>
-                            Masculino
-                        </option>
-
-                        <option value="F"
-                            {% if client.gender == 'F' %}
-                                selected
-                            {% endif %}>
-                            Feminino
-                        </option>
-
-                        <option value="O"
-                            {% if client.gender == 'O' %}
-                                selected
-                            {% endif %}>
-                            Outro
-                        </option>
-
-                    </select>
-
-                </div>
-
+                {% include "_form_fields.html" %}
                 <button type="submit">
                     Salvar Alterações
                 </button>
-
             </form>
 
         </div>

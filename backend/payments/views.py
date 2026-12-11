@@ -1,125 +1,134 @@
-import stripe
-from datetime import date, timedelta
+import logging
 
+import stripe
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-from django.shortcuts import render, redirect
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
 from django.urls import reverse
-
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST, require_safe
 from plans.models import Plan
 from subscriptions.models import Subscription
-from payments.models import Payment
 
+from .models import Payment
+from .services import confirm_payment
 
-stripe.api_key = settings.STRIPE_SECRET_KEY
+logger = logging.getLogger(__name__)
 
 
 @login_required
+@require_safe
 def pagamentos(request):
-    return render(request, 'pagamentos.html', {
-        'stripe_public_key': settings.STRIPE_PUBLIC_KEY
-    })
+    return render(request, "pagamentos.html", {"plans": Plan.objects.order_by("price")})
 
 
 @login_required
+@require_POST
 def create_checkout_session(request):
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Método inválido'}, status=405)
-
-    plan_name = request.POST.get('plan')
-
-    if not plan_name:
-        return JsonResponse({'error': 'Plano não informado'}, status=400)
-
-    plan = Plan.objects.filter(name__iexact=plan_name).first()
-
-    if not plan:
-        return JsonResponse({'error': 'Plano não encontrado'}, status=404)
-
-    subscription, created = Subscription.objects.get_or_create(
-        user=request.user,
-        defaults={
-            'plan': plan,
-            'status': 'pending',
-            'next_due_date': date.today() + timedelta(days=30)
-        }
-    )
-
-    if not created:
-        subscription.plan = plan
-        subscription.status = 'pending'
-        subscription.next_due_date = date.today() + timedelta(days=30)
-        subscription.save()
-
-    success_url = request.build_absolute_uri(
-        reverse('payment_success')
-    ) + '?session_id={CHECKOUT_SESSION_ID}'
-
-    cancel_url = request.build_absolute_uri(
-        reverse('payment_cancel')
-    )
-
-    checkout_session = stripe.checkout.Session.create(
-        payment_method_types=['card'],
-        mode='payment',
-        line_items=[
+    def error(message, status):
+        return render(
+            request,
+            "pagamentos.html",
             {
-                'price_data': {
-                    'currency': 'brl',
-                    'product_data': {
-                        'name': f'Plano {plan.name}',
+                "plans": Plan.objects.order_by("price"),
+                "checkout_error": message,
+            },
+            status=status,
+        )
+
+    if not settings.STRIPE_SECRET_KEY or not settings.STRIPE_WEBHOOK_SECRET:
+        return error("Checkout indisponível no momento.", 503)
+
+    selection = request.POST.get("plan", "").strip()
+    if selection.isascii() and selection.isdigit() and len(selection) <= 9:
+        plan = Plan.objects.filter(pk=int(selection)).first()
+    else:
+        plan = Plan.objects.filter(name__iexact=selection[:100]).first()
+    if plan is None or plan.price <= 0:
+        return error("Selecione um plano válido.", 400)
+
+    subscription = Subscription.objects.filter(user=request.user).first()
+    if subscription is None:
+        return error("Assinatura indisponível para esta conta.", 409)
+
+    try:
+        session = stripe.checkout.Session.create(
+            api_key=settings.STRIPE_SECRET_KEY,
+            payment_method_types=["card"],
+            mode="payment",
+            line_items=[
+                {
+                    "price_data": {
+                        "currency": "brl",
+                        "product_data": {"name": f"Plano {plan.name}"},
+                        "unit_amount": int(plan.price * 100),
                     },
-                    'unit_amount': int(plan.price * 100),
-                },
-                'quantity': 1,
-            }
-        ],
-        metadata={
-            'user_id': request.user.id,
-            'plan_id': plan.id,
-            'subscription_id': subscription.id,
-        },
-        success_url=success_url,
-        cancel_url=cancel_url,
-    )
+                    "quantity": 1,
+                }
+            ],
+            metadata={"application": "gestao-assinaturas"},
+            success_url=request.build_absolute_uri(reverse("payment_success"))
+            + "?session_id={CHECKOUT_SESSION_ID}",
+            cancel_url=request.build_absolute_uri(reverse("payment_cancel")),
+        )
+    except stripe.StripeError:
+        logger.warning("Falha ao iniciar checkout Stripe")
+        return error("Não foi possível abrir o checkout. Tente novamente.", 502)
 
     Payment.objects.create(
         subscription=subscription,
+        plan=plan,
         amount=plan.price,
-        status='pending',
-        stripe_checkout_session_id=checkout_session.id,
-        payment_method='stripe'
+        stripe_checkout_session_id=session.id,
     )
+    return redirect(session.url)
 
-    return redirect(checkout_session.url)
+
+@csrf_exempt
+@require_POST
+def stripe_webhook(request):
+    if not settings.STRIPE_WEBHOOK_SECRET:
+        return HttpResponse(status=503)
+    try:
+        event = stripe.Webhook.construct_event(
+            request.body,
+            request.headers.get("Stripe-Signature", ""),
+            settings.STRIPE_WEBHOOK_SECRET,
+        )
+    except (ValueError, stripe.SignatureVerificationError):
+        return HttpResponse(status=400)
+
+    if event["type"] in {
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+    }:
+        session = event["data"]["object"]
+        if session.get("payment_status") == "paid":
+            result = confirm_payment(session)
+            if (
+                result == "missing"
+                and session.get("metadata", {}).get("application") == "gestao-assinaturas"
+            ):
+                return HttpResponse(status=503)
+            if result == "invalid":
+                return JsonResponse({"error": "Pagamento incompatível."}, status=400)
+    return HttpResponse(status=204)
 
 
 @login_required
+@require_safe
 def payment_success(request):
-    session_id = request.GET.get('session_id')
-
-    if session_id:
-        session = stripe.checkout.Session.retrieve(session_id)
-
-        if session.payment_status == 'paid':
-            payment = Payment.objects.filter(
-                stripe_checkout_session_id=session_id
-            ).first()
-
-            if payment:
-                payment.status = 'paid'
-                payment.stripe_payment_intent_id = session.payment_intent
-                payment.save()
-
-                subscription = payment.subscription
-                subscription.status = 'active'
-                subscription.next_due_date = date.today() + timedelta(days=30)
-                subscription.save()
-
-    return render(request, 'payment_success.html')
+    payment = Payment.objects.filter(
+        subscription__user=request.user,
+        stripe_checkout_session_id=request.GET.get("session_id", ""),
+    ).first()
+    if payment is None:
+        raise Http404
+    return render(request, "payment_success.html", {"confirmed": payment.status == "paid"})
 
 
 @login_required
+@require_safe
 def payment_cancel(request):
-    return render(request, 'payment_cancel.html')
+    return render(request, "payment_cancel.html")

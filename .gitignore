@@ -22,3 +22,11 @@ Thumbs.db
 
 # Node (caso use no futuro)
 node_modules/
+.venv/
+.env.*
+!.env.example
+staticfiles/
+.coverage*
+.ruff_cache/
+.mypy_cache/
+PyWhatKit_DB.txt

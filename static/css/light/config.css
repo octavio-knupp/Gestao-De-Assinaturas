@@ -175,71 +175,12 @@ html[data-theme="light"] .cfg-card:hover {
 }
 
 /* TEXTOS */
-html[data-theme="light"] .plans-eyebrow,
-html[data-theme="light"] .cfg-stat-label {
-    color: #16a34a !important;
-}
-
-html[data-theme="light"] .cfg-stat-value,
-html[data-theme="light"] .cfg-plan-price,
-html[data-theme="light"] .cfg-plan-price span {
-    color: #0f172a !important;
-}
-
-html[data-theme="light"] .cfg-stat-sub,
-html[data-theme="light"] .cfg-price-period,
-html[data-theme="light"] .cfg-stat-year,
-html[data-theme="light"] .cfg-usage-legend {
-    color: #64748b !important;
-}
-
-/* PLANO */
-html[data-theme="light"] .cfg-plan-name {
-    color: #0f172a !important;
-}
-
-html[data-theme="light"] .cfg-plan-name.bronze {
-    color: #16a34a !important;
-}
-
-html[data-theme="light"] .cfg-plan-name.gold {
-    color: #d97706 !important;
-}
-
-html[data-theme="light"] .cfg-plan-name.black {
-    color: #7c3aed !important;
-}
-
-html[data-theme="light"] .cfg-price-currency {
+html[data-theme="light"] .plans-eyebrow {
     color: #16a34a !important;
 }
 
 html[data-theme="light"] .plan-divider {
     background: #e5e7eb !important;
-}
-
-/* USO DO PLANO */
-html[data-theme="light"] .cfg-usage-current {
-    color: #16a34a !important;
-}
-
-html[data-theme="light"] .cfg-usage-sep {
-    color: #94a3b8 !important;
-}
-
-html[data-theme="light"] .cfg-usage-max {
-    color: rgba(15, 23, 42, 0.46) !important;
-}
-
-html[data-theme="light"] .cfg-usage-bar {
-    background: #e5e7eb !important;
-}
-
-html[data-theme="light"] .cfg-usage-fill {
-    background:
-        linear-gradient(90deg, #15803d, #16a34a, #4ade80) !important;
-
-    box-shadow: 0 0 16px rgba(22, 163, 74, 0.32) !important;
 }
 
 /* FEATURES */

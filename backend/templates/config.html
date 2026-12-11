@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'css/dark/config.css' %}">
     <link rel="stylesheet" href="{% static 'css/light/config.css' %}">
-    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/png">
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
 
     <script src="{% static 'js/theme.js' %}" defer></script>
 </head>
@@ -105,9 +105,9 @@
                 {% if user.is_authenticated %}
                 <span class="user-name">Olá, {{ user.first_name }}</span>
 
-                <a href="{% url 'logout_client' %}" class="btn-register">
+                <form method="post" action="{% url 'logout_client' %}">{% csrf_token %}<button type="submit" class="btn-register">
                     Logout
-                </a>
+                </button></form>
                 {% endif %}
             </div>
         </header>

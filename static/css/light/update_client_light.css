@@ -194,8 +194,7 @@ html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
    BUTTON SAVE
 ========================================= */
 
-html[data-theme="light"] button,
-html[data-theme="light"] .btn-salvar {
+html[data-theme="light"] button {
 
     background:
         linear-gradient(
@@ -224,8 +223,7 @@ html[data-theme="light"] .btn-salvar {
    BUTTON HOVER
 ========================================= */
 
-html[data-theme="light"] button:hover,
-html[data-theme="light"] .btn-salvar:hover {
+html[data-theme="light"] button:hover {
 
     transform:
         translateY(-2px);
@@ -281,22 +279,6 @@ html[data-theme="light"] .btn-home:hover {
         translateY(-1px);
 }
 
-/* =========================================
-   CARDS / BOXES
-========================================= */
-
-html[data-theme="light"] .card,
-html[data-theme="light"] .info-box {
-
-    background:
-        rgba(255,255,255,.95);
-
-    border:
-        1px solid #e5e7eb;
-
-    box-shadow:
-        0 6px 18px rgba(0,0,0,.05);
-}
 
 /* =========================================
    ICONS

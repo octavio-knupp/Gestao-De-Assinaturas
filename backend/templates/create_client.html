@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/png">
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
     <title>NextPay - Cadastro</title>
 
     <link rel="stylesheet" href="{% static 'css/dark/create_user.css' %}">
@@ -48,63 +48,10 @@
 
             <form method="POST" action="{% url 'create_client' %}">
                 {% csrf_token %}
-                {% if erros %}
-                <div class="error-box">
-                    {% for erro in erros %}
-                    <p>⚠ {{ erro }}</p>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <div class="input-group">
-
-                    <div class="input-box">
-                        <label>Primeiro nome</label>
-                        <input type="text" name="first_name" placeholder="Digite o seu primeiro nome"
-                            value="{{ dados.first_name }}" required>
-                    </div>
-
-                    <div class="input-box">
-                        <label>Sobrenome</label>
-                        <input type="text" name="last_name" placeholder="Digite o seu sobrenome"
-                            value="{{ dados.last_name }}" required>
-                    </div>
-
-                    <div class="input-box">
-                        <label>E-mail</label>
-                        <input type="email" name="email" placeholder="Digite seu email" value="{{ dados.email }}"
-                            required>
-                    </div>
-
-                    <div class="input-box">
-                        <label>Celular</label>
-                        <input type="text" name="phone" placeholder="(xx) xxxx-xxxx" value="{{ dados.phone }}" required>
-                    </div>
-
-                    <div class="input-box">
-                        <label>Senha</label>
-                        <input type="password" name="password" placeholder="Digite sua senha" required>
-                    </div>
-
-                    <div class="input-box">
-                        <label>Confirmar senha</label>
-                        <input type="password" name="confirm_password" placeholder="Confirme sua senha" required>
-                    </div>
-
-                </div>
-
-                <label class="gender-label">Gênero</label>
-                <div class="gender">
-                    <label><input type="radio" name="gender" value="M" required> Masculino</label>
-                    <label><input type="radio" name="gender" value="F"> Feminino</label>
-                    <label><input type="radio" name="gender" value="O"> Outro</label>
-                </div>
-
-                <button type="submit" class="btn"><a href="{% url 'login_client' %}"></a>Continuar</button>
-
-                <p class="home">Já tem conta? <a href=" {% url 'login_client' %} "> Entrar</a></p>
-
+                <div class="input-group">{% include "_form_fields.html" %}</div>
+                <button type="submit" class="btn">Continuar</button>
             </form>
+            <p><a href="{% url 'login_client' %}">Já tenho uma conta</a></p>
         </div>
     </div>
 </body>

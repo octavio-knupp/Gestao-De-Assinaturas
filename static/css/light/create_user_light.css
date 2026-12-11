@@ -466,42 +466,6 @@ html[data-theme="light"] .input-box input:focus {
         #ffffff;
 }
 
-/* =========================================
-   GENDER
-========================================= */
-
-html[data-theme="light"] .gender-label {
-
-    margin-top:
-        10px;
-
-    margin-bottom:
-        10px;
-
-    display:
-        block;
-
-    color:
-        #111827;
-
-    font-weight:
-        500;
-}
-
-html[data-theme="light"] .gender {
-
-    display:
-        flex;
-
-    gap:
-        15px;
-
-    margin-bottom:
-        25px;
-
-    color:
-        #111827;
-}
 
 /* =========================================
    BUTTON

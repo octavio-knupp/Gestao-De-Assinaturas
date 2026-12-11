@@ -1,97 +1,50 @@
-from django.shortcuts import render
-from django.shortcuts import (
-    get_object_or_404,
-    redirect
-)
-
-from django.contrib.auth.decorators import login_required
-
-from django.http import JsonResponse
-
-from django.views.decorators.http import require_POST
-
 import json
 
 from clients.models import Client
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_POST, require_safe
 
 from .models import WhatsAppAutomation
+from .services import conversation_url, get_status_and_message
 
-from .services import (
-    get_status_and_message,
-    send_whatsapp_message
-)
-
-
-# =====================================
-# ENVIO MANUAL WHATSAPP
-# =====================================
 
 @login_required
+@require_POST
 def send_whatsapp_client(request, client_id):
-
-    client = get_object_or_404(
-        Client,
-        id=client_id,
-        owner=request.user
-    )
-
-    status, message = get_status_and_message(client)
-
+    client = get_object_or_404(Client, pk=client_id, owner=request.user)
+    _, message = get_status_and_message(client)
     if message:
+        try:
+            return redirect(conversation_url(client.phone, message))
+        except ValueError:
+            messages.error(request, "Confira o telefone do cliente antes de enviar.")
+    else:
+        messages.info(request, "Este cliente está em dia.")
+    return redirect("list_clients")
 
-        send_whatsapp_message(
-            client.phone,
-            message
-        )
 
-    return redirect('list_clients')
-
-
-# =====================================
-# TOGGLE AUTOMAÇÃO
-# =====================================
-
+@login_required
 @require_POST
 def toggle_whatsapp_automation(request):
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeError):
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("active"), bool):
+        return JsonResponse({"error": "Informe um valor booleano em active."}, status=400)
 
-    data = json.loads(request.body)
-
-    active = data.get("active", False)
-
-    automation, created = (
-        WhatsAppAutomation.objects.get_or_create(
-            id=1
-        )
+    automation, _ = WhatsAppAutomation.objects.update_or_create(
+        owner=request.user,
+        defaults={"active": data["active"]},
     )
-
-    automation.active = active
-
-    automation.save()
-
-    print("AUTOMAÇÃO:", automation.active)
-
-    return JsonResponse({
-        "success": True,
-        "active": automation.active
-    })
+    return JsonResponse({"active": automation.active})
 
 
-# =====================================
-# STATUS AUTOMAÇÃO
-# =====================================
-
+@login_required
+@require_safe
 def get_whatsapp_automation_status(request):
-
-    automation = WhatsAppAutomation.objects.first()
-
-    active = False
-
-    if automation:
-        active = automation.active
-
-    return JsonResponse({
-        "active": active
-    })
-
-def pagamentos(request):
-    return render(request, 'pagamentos.html')
+    active = WhatsAppAutomation.objects.filter(owner=request.user, active=True).exists()
+    return JsonResponse({"active": active})

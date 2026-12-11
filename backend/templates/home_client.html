@@ -13,7 +13,7 @@
 
 
     <!-- ICON -->
-    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/png">
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
 
     <!-- JS -->
     <script src="{% static 'js/theme.js' %}" defer></script>
@@ -159,9 +159,9 @@ MAIN
                     Olá, {{ user.first_name }}
                 </span>
 
-                <a href="{% url 'logout_client' %}" class="btn-register">
+                <form method="post" action="{% url 'logout_client' %}">{% csrf_token %}<button type="submit" class="btn-register">
                     Logout
-                </a>
+                </button></form>
 
                 {% endif %}
 

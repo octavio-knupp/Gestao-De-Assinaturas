@@ -4,25 +4,27 @@
 <html lang="pt-br">
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="UTF-8">
     <title>Lista de Clientes</title>
 
     <link rel="stylesheet" href="{% static 'css/dark/list_client.css' %}">
     <link rel="stylesheet" href="{% static 'css/light/list_client_light.css' %}">
 
-    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/png">
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
 
     <!-- Ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <script src="{% static 'js/theme.js' %}" defer></script>
-    <script src="{% static 'js/whatsapp_toggle.js' %}" defer></script>
+
+
 
     <script src="{% static 'js/theme.js' %}" defer></script>
     <script src="{% static 'js/whatsapp_toggle.js' %}" defer></script>
 </head>
 
 <body>
+    {% include "_messages.html" %}
 
 {% csrf_token %}
 
@@ -40,7 +42,11 @@
     <div class="toggle-container">
         <span>Envio automático WhatsApp</span>
 
-        <button id="toggleWhats" class="toggle-btn" type="button">
+        <span id="whatsapp-csrf" hidden>{% csrf_token %}</span>
+        <p id="whatsapp-feedback" role="status"></p>
+        <button id="toggleWhats" class="toggle-btn" type="button" aria-pressed="false" disabled
+                data-status-url="{% url 'get_whatsapp_automation_status' %}"
+                data-toggle-url="{% url 'toggle_whatsapp_automation' %}">
             <span class="toggle-circle"></span>
         </button>
     </div>
@@ -136,6 +142,7 @@
     <!-- TABELA -->
     <div class="table-container">
 
+        <div class="client-table-scroll" tabindex="0" role="region" aria-label="Tabela de clientes">
         <table>
 
             <tr>
@@ -163,7 +170,7 @@
                 <td>{{ item.client.due_date }}</td>
 
                 <!-- STATUS -->
-                <td class="status 
+                <td class="status
                     {% if item.status == 'vencido' %}
                         vencido
                     {% elif item.status == 'vence_hoje' %}
@@ -215,12 +222,11 @@
                         Excluir
                     </a>
 
-                    <a href="{% url 'send_whatsapp_client' item.client.id %}"
-                       class="btn whatsapp btn-whatsapp">
+                    <form method="post" action="{% url 'send_whatsapp_client' item.client.id %}" class="btn-whatsapp">{% csrf_token %}<button type="submit" class="btn whatsapp">
 
                         <i class="fa-brands fa-whatsapp"></i>
                         WhatsApp
-                    </a>
+                    </button></form>
 
                 </td>
 
@@ -237,6 +243,7 @@
             {% endfor %}
 
         </table>
+        </div>
 
     </div>
 
@@ -245,7 +252,7 @@
     <div class="pagination">
 
         {% if clients_status.has_previous %}
-            <a href="?page={{ clients_status.previous_page_number }}&pesquisa={{ pesquisa }}&status={{ status_selected }}"
+            <a href="?page={{ clients_status.previous_page_number }}&amp;pesquisa={{ pesquisa|urlencode }}&amp;status={{ status_selected }}"
                class="page-btn">
 
                 <i class="fa-solid fa-chevron-left"></i>
@@ -263,7 +270,7 @@
         </span>
 
         {% if clients_status.has_next %}
-            <a href="?page={{ clients_status.next_page_number }}&pesquisa={{ pesquisa }}&status={{ status_selected }}"
+            <a href="?page={{ clients_status.next_page_number }}&amp;pesquisa={{ pesquisa|urlencode }}&amp;status={{ status_selected }}"
                class="page-btn">
 
                 Próximo

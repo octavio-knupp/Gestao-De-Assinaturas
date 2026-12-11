@@ -342,49 +342,6 @@ body{
         rgba(255,255,255,.05);
 }
 
-/* =========================================
-   GENDER
-========================================= */
-
-.gender-label{
-
-    display: block;
-
-    margin-top: 25px;
-
-    margin-bottom: 12px;
-
-    color: #f1f1f1;
-
-    font-size: 14px;
-}
-
-.gender{
-
-    display: flex;
-
-    gap: 20px;
-
-    flex-wrap: wrap;
-
-    color: #d4d4d4;
-}
-
-.gender label{
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-    cursor: pointer;
-}
-
-.gender input{
-
-    accent-color: #22c55e;
-}
 
 /* =========================================
    BUTTON

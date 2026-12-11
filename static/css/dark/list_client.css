@@ -731,3 +731,5 @@ tr:hover{
     }
 
 }
+.client-table-scroll { overflow-x: auto; }
+.client-table-scroll table { min-width: 670px; }
