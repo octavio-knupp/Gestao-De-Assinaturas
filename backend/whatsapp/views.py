@@ -1,6 +1,7 @@
 import json
 
 from clients.models import Client
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -16,6 +17,9 @@ from .services import conversation_url, get_status_and_message
 def send_whatsapp_client(request, client_id):
     client = get_object_or_404(Client, pk=client_id, owner=request.user)
     _, message = get_status_and_message(client)
+    if settings.DEMO_MODE and message:
+        messages.info(request, f"Simulação de WhatsApp — {message}")
+        return redirect("list_clients")
     if message:
         try:
             return redirect(conversation_url(client.phone, message))

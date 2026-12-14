@@ -26,15 +26,21 @@
           <input type="hidden" name="plan" value="{{ plan.pk }}">
           <h3 class="plano-nome">{{ plan.name }}</h3>
           <p class="preco-valor">R$ {{ plan.price|floatformat:2 }}</p>
-          <p>{% if plan.max_clients is None %}Clientes ilimitados{% else %}Até {{ plan.max_clients }} clientes{% endif %}</p>
-          <button type="submit" class="checkout-button">Pagar plano {{ plan.name }}</button>
+          <p>{% if demo_mode and not plan.max_clients or demo_mode and plan.max_clients > 100 %}Até 100 clientes na demonstração{% elif plan.max_clients is None %}Clientes ilimitados{% else %}Até {{ plan.max_clients }} clientes{% endif %}</p>
+          <button type="submit" class="checkout-button">{% if demo_mode %}Simular pagamento do{% else %}Pagar{% endif %} plano {{ plan.name }}</button>
         </form>
         {% empty %}
         <p>Nenhum plano disponível no momento.</p>
         {% endfor %}
       </div>
-      {% if plans %}<p>Você informará os dados do cartão no checkout da Stripe.</p>{% endif %}
+      {% if demo_mode %}
+      <h2 class="secao-titulo">Pagamentos simulados</h2>
+      {% for payment in history %}
+      <p>{{ payment.payment_date|date:"d/m/Y" }} · {{ payment.plan.name }} · R$ {{ payment.amount|floatformat:2 }}</p>
+      {% endfor %}
+      {% elif plans %}<p>Você informará os dados do cartão no checkout da Stripe.</p>{% endif %}
     </section>
   </main>
+{% if demo_mode %}{% include "_demo.html" %}{% endif %}
 </body>
 </html>

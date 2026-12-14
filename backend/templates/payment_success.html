@@ -15,7 +15,7 @@
     <div class="success-card">
       {% if confirmed %}
       <h1>Pagamento aprovado!</h1>
-      <p>Seu pagamento foi confirmado pela Stripe.</p>
+      <p>{% if demo_mode %}Pagamento simulado com sucesso. Nenhum valor foi cobrado.{% else %}Seu pagamento foi confirmado pela Stripe.{% endif %}</p>
       {% else %}
       <h1>Aguardando confirmação</h1>
       <p>Atualize esta página em alguns instantes para consultar o pagamento.</p>
@@ -24,5 +24,6 @@
       <a href="{% url 'home_client' %}" class="btn-voltar">Voltar para a Home</a>
     </div>
   </main>
+{% if demo_mode %}{% include "_demo.html" %}{% endif %}
 </body>
 </html>

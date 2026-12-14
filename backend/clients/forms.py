@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 
@@ -72,6 +73,13 @@ class ClientForm(forms.ModelForm):
             "gender": "Gênero",
             "due_date": "Vencimento",
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if settings.DEMO_MODE:
+            self.fields["phone"].disabled = True
+            self.fields["phone"].label = "Telefone fictício"
+            self.initial["phone"] = self.instance.phone or "00000000000"
 
     def clean_monthly_fee(self):
         return self.cleaned_data["monthly_fee"] or 0

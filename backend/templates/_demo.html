@@ -1,0 +1,17 @@
+<aside aria-label="Demonstração" id="demo-note">
+  Modo demonstração — Explore o Next Pay com dados fictícios. Nenhuma cobrança ou mensagem real será realizada. Não insira informações pessoais.
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'demo_reset' %}">{% csrf_token %}
+    <button type="submit">Reiniciar demonstração</button>
+  </form>
+  {% endif %}
+</aside>
+<style>
+  body {padding-bottom: 5rem}
+  #demo-note {position:fixed;inset:auto 0 0;z-index:1000;background:#101512;color:#edf2ee;
+    font: 12px/1.5 Poppins,sans-serif;text-align:center;padding:8px 12px;border-top:1px solid #ffffff25}
+  #demo-note form {display:inline;margin:0}
+  #demo-note button {background:transparent;color:#65e395;text-decoration:underline;border:none;
+    cursor:pointer;font:inherit;padding:4px 8px;width:auto;margin:0}
+  @media(max-width:600px){body{padding-bottom:8rem}}
+</style>

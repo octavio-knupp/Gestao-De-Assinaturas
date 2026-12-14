@@ -12,5 +12,6 @@
     <h1>Checkout cancelado</h1>
     <a href="{% url 'pagamentos' %}">Voltar aos planos</a>
   </main>
+{% if demo_mode %}{% include "_demo.html" %}{% endif %}
 </body>
 </html>

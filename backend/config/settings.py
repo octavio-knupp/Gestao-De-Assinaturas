@@ -15,15 +15,26 @@ def env_list(name, default=""):
 
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
 SECRET_KEY = os.getenv("SECRET_KEY") or (get_random_secret_key() if DEBUG else "")
+if not DEBUG and (
+    len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5 or SECRET_KEY.startswith("django-insecure-")
+):
+    raise ImproperlyConfigured("Set a strong production SECRET_KEY (50+ characters).")
 if not SECRET_KEY:
     raise ImproperlyConfigured(
         "Configure SECRET_KEY or explicitly enable DJANGO_DEBUG for local development."
     )
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if DEBUG else "")
-if not DEBUG and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
+if not DEBUG and (
+    not ALLOWED_HOSTS or any("*" in host or host.startswith(".") for host in ALLOWED_HOSTS)
+):
     raise ImproperlyConfigured("Configure explicit DJANGO_ALLOWED_HOSTS.")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if not DEBUG and any(
+    not origin.startswith("https://") or "*" in origin or "/" in origin[8:]
+    for origin in CSRF_TRUSTED_ORIGINS
+):
+    raise ImproperlyConfigured("Use exact HTTPS origins without a trailing slash.")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
@@ -65,6 +76,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "clients.demo.context",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ]
@@ -73,12 +85,27 @@ TEMPLATES = [
 ]
 WSGI_APPLICATION = "config.wsgi.application"
 
-db_engine = os.getenv("DB_ENGINE", "mssql" if os.getenv("DB_NAME") else "sqlite")
+if os.getenv("DEMO_MODE", "0") not in ("0", "1"):
+    raise ImproperlyConfigured("DEMO_MODE must be 0 or 1.")
+DEMO_MODE = os.getenv("DEMO_MODE", "0") == "1"
+PYTHONANYWHERE = os.getenv("NEXT_PAY_PYTHONANYWHERE") == "1"
+if DEMO_MODE:
+    SESSION_COOKIE_NAME = "nextpay_demo"
+    CSRF_COOKIE_NAME = "nextpay_demo_csrf"
+    SESSION_COOKIE_AGE = 3600
+    DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+    DATA_UPLOAD_MAX_NUMBER_FIELDS = 32
+    DATA_UPLOAD_MAX_NUMBER_FILES = 0
+
+db_engine = (
+    "sqlite" if DEMO_MODE else os.getenv("DB_ENGINE", "mssql" if os.getenv("DB_NAME") else "sqlite")
+)
 if db_engine == "sqlite":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": BASE_DIR / ("demo.sqlite3" if DEMO_MODE else "db.sqlite3"),
+            **({"OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 10}} if DEMO_MODE else {}),
         }
     }
 elif db_engine == "mssql":
@@ -134,5 +161,5 @@ LOGIN_URL = "login_client"
 LOGIN_REDIRECT_URL = "home_client"
 LOGOUT_REDIRECT_URL = "login_client"
 
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
-STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
+STRIPE_SECRET_KEY = None if DEMO_MODE else os.getenv("STRIPE_SECRET_KEY")
+STRIPE_WEBHOOK_SECRET = None if DEMO_MODE else os.getenv("STRIPE_WEBHOOK_SECRET")

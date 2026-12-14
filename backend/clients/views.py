@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,7 @@ from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
@@ -21,6 +23,8 @@ from .status import due_status, due_status_filters
 
 @require_http_methods(["GET", "HEAD", "POST"])
 def create_client(request):
+    if settings.DEMO_MODE:
+        raise Http404
     data = request.POST if request.method == "POST" else None
     if data is not None and not data.get("phone") and data.get("telefone"):
         data = data.copy()
@@ -59,6 +63,10 @@ def create_client(request):
 
 @require_http_methods(["GET", "HEAD", "POST"])
 def login_client(request):
+    if settings.DEMO_MODE:
+        if request.user.is_authenticated:
+            return redirect("dashboard_client")
+        return render(request, "login_client.html")
     if request.method == "POST":
         email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
@@ -88,6 +96,8 @@ def capacity_context(user, total_clients):
     subscription = Subscription.objects.select_related("plan").filter(user=user).first()
     plan = subscription.plan if subscription else None
     max_clients = plan.max_clients if plan else None
+    if settings.DEMO_MODE and plan:
+        max_clients = min(max_clients or 100, 100)
     percentage = min(total_clients * 100 // max_clients, 100) if max_clients else 0
     return {
         "subscription": subscription,
@@ -178,6 +188,8 @@ def cadastro_client(request):
                 form.add_error(None, "Usuário sem assinatura.")
             else:
                 limit = subscription.plan.max_clients
+                if settings.DEMO_MODE:
+                    limit = min(limit or 100, 100)
                 if limit is not None and Client.objects.filter(owner=request.user).count() >= limit:
                     form.add_error(None, "Limite de clientes atingido para seu plano.")
                 else:

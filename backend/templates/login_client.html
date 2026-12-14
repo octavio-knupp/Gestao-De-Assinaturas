@@ -38,6 +38,19 @@
 
         <!-- RIGHT -->
         <div class="right">
+            {% if demo_mode %}
+            <h2>Conheça o Next Pay</h2>
+            {% if reset_limit %}
+            <p class="sub">Limite de reinícios atingido. <a href="{% url 'dashboard_client' %}">Voltar ao painel</a></p>
+            {% else %}
+            <p class="sub">Acesso individual por 60 minutos, sem cadastro.</p>
+            {% if busy %}<p role="alert">Limite de acessos atingido. Tente novamente em alguns minutos.</p>{% endif %}
+            <form method="post" action="{% url 'demo_start' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">Acessar demonstração</button>
+            </form>
+            {% endif %}
+            {% else %}
             <h2>Entrar na sua conta</h2>
             <p class="sub">Digite seus dados para acessar</p>
 
@@ -64,8 +77,10 @@
                     <a href="{% url 'create_client' %}">Criar conta</a>
                 </p>
             </form>
+            {% endif %}
         </div>
     </div>
+{% if demo_mode %}{% include "_demo.html" %}{% endif %}
 </body>
 
 </html>

@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from clients.models import Client
+from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
@@ -8,6 +9,8 @@ from .services import get_status_and_message, normalize_phone
 
 
 def send_due_reminders(owner, send, on_error):
+    if settings.DEMO_MODE:
+        return
     today = timezone.localdate()
     clients = Client.objects.filter(
         owner=owner,

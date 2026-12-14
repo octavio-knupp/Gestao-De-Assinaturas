@@ -1,6 +1,7 @@
 from contextlib import chdir
 from tempfile import TemporaryDirectory
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 from whatsapp.automation import send_due_reminders
@@ -13,6 +14,8 @@ class Command(BaseCommand):
         parser.add_argument("--username", required=True, help="Identificador da conta de gestão.")
 
     def handle(self, *args, **options):
+        if settings.DEMO_MODE:
+            raise CommandError("Envio bloqueado na demonstração.")
         owner = User.objects.filter(username=options["username"]).first()
         if owner is None:
             raise CommandError("Conta não encontrada.")

@@ -2,6 +2,8 @@
 
 Aplicação web acadêmica desenvolvida em equipe para microempreendedores acompanharem clientes, mensalidades e vencimentos. O painel mostra o volume de clientes por situação e o valor das mensalidades em atraso. Cada conta gerencia os próprios clientes e acompanha a capacidade do plano.
 
+Para a demonstração isolada, consulte o [guia do PythonAnywhere](PYTHONANYWHERE.md).
+
 ## Funcionalidades
 
 - Cadastro de conta, autenticação, cadastro e edição de clientes, busca e filtros de vencimento.
